@@ -19,8 +19,8 @@ export default function Pets() {
     queryKey: ["/api/pets", { species: selectedSpecies, location: selectedLocation, search: searchQuery }],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (selectedSpecies) params.append("species", selectedSpecies);
-      if (selectedLocation) params.append("location", selectedLocation);
+      if (selectedSpecies && selectedSpecies !== "all") params.append("species", selectedSpecies);
+      if (selectedLocation && selectedLocation !== "all") params.append("location", selectedLocation);
       if (searchQuery) params.append("search", searchQuery);
       
       const response = await fetch(`/api/pets?${params}`);

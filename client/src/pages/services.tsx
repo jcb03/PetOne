@@ -20,8 +20,8 @@ export default function Services() {
     queryKey: ["/api/service-providers", { serviceType: selectedServiceType, location: selectedLocation, search: searchQuery }],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (selectedServiceType) params.append("serviceType", selectedServiceType);
-      if (selectedLocation) params.append("location", selectedLocation);
+      if (selectedServiceType && selectedServiceType !== "all") params.append("serviceType", selectedServiceType);
+      if (selectedLocation && selectedLocation !== "all") params.append("location", selectedLocation);
       if (searchQuery) params.append("search", searchQuery);
       
       const response = await fetch(`/api/service-providers?${params}`);
@@ -182,7 +182,7 @@ export default function Services() {
                 <SelectValue placeholder="All Services" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="" data-testid="option-all-services">All Services</SelectItem>
+                <SelectItem value="all" data-testid="option-all-services">All Services</SelectItem>
                 {SERVICE_TYPES.map((service) => (
                   <SelectItem 
                     key={service.value} 
@@ -199,7 +199,7 @@ export default function Services() {
                 <SelectValue placeholder="All Locations" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="" data-testid="option-all-provider-locations">All Locations</SelectItem>
+                <SelectItem value="all" data-testid="option-all-provider-locations">All Locations</SelectItem>
                 {CITIES.map((city) => (
                   <SelectItem 
                     key={city} 
