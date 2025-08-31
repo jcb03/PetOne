@@ -2,13 +2,17 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { useCart } from "@/hooks/use-cart";
-import { ShoppingCart, User, Menu } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { ShoppingCart, User, Menu, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export function Header() {
   const [location] = useLocation();
   const { getTotalItems } = useCart();
+  const { user, isAuthenticated } = useAuth();
   const totalItems = getTotalItems();
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -32,10 +36,26 @@ export function Header() {
           </Button>
         </Link>
       ))}
-      <Button className="w-full" data-testid="button-signin-mobile">
-        <User className="mr-2 h-4 w-4" />
-        Sign In
-      </Button>
+      {isAuthenticated ? (
+        <Button 
+          variant="outline" 
+          className="w-full" 
+          onClick={() => window.location.href = '/api/logout'}
+          data-testid="button-signout-mobile"
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          Sign Out
+        </Button>
+      ) : (
+        <Button 
+          className="w-full" 
+          onClick={() => window.location.href = '/api/login'}
+          data-testid="button-signin-mobile"
+        >
+          <User className="mr-2 h-4 w-4" />
+          Sign In
+        </Button>
+      )}
     </div>
   );
 
@@ -88,10 +108,38 @@ export function Header() {
               )}
             </Button>
             
-            <Button className="hidden md:flex" data-testid="button-signin">
-              <User className="mr-2 h-4 w-4" />
-              Sign In
-            </Button>
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" data-testid="button-user-menu">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={(user as any)?.profileImageUrl || undefined} />
+                      <AvatarFallback>
+                        {(user as any)?.firstName?.[0] || (user as any)?.email?.[0] || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem 
+                    onClick={() => window.location.href = '/api/logout'}
+                    data-testid="button-signout"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button 
+                className="hidden md:flex" 
+                onClick={() => window.location.href = '/api/login'}
+                data-testid="button-signin"
+              >
+                <User className="mr-2 h-4 w-4" />
+                Sign In
+              </Button>
+            )}
 
             <Sheet>
               <SheetTrigger asChild>

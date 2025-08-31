@@ -1,17 +1,19 @@
 import { 
+  users, products, pets, serviceProviders, shelters, bookings, donations, petInquiries,
   type User, type Product, type Pet, type ServiceProvider, type Shelter, 
   type Booking, type Donation, type PetInquiry,
   type InsertUser, type InsertProduct, type InsertPet, type InsertServiceProvider, 
-  type InsertShelter, type InsertBooking, type InsertDonation, type InsertPetInquiry
+  type InsertShelter, type InsertBooking, type InsertDonation, type InsertPetInquiry,
+  type UpsertUser
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and, ilike, or } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
   // Users
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
 
   // Products
   getProducts(filters?: { category?: string; search?: string }): Promise<Product[]>;
@@ -49,6 +51,204 @@ export interface IStorage {
   getInquiriesByPet(petId: string): Promise<PetInquiry[]>;
 }
 
+export class DatabaseStorage implements IStorage {
+  // Users
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Products
+  async getProducts(filters?: { category?: string; search?: string }): Promise<Product[]> {
+    let query = db.select().from(products);
+    
+    const conditions = [];
+    if (filters?.category) {
+      conditions.push(eq(products.category, filters.category));
+    }
+    
+    if (filters?.search) {
+      const searchTerm = `%${filters.search.toLowerCase()}%`;
+      conditions.push(
+        or(
+          ilike(products.name, searchTerm),
+          ilike(products.description, searchTerm),
+          ilike(products.brand, searchTerm)
+        )
+      );
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query;
+  }
+
+  async getProduct(id: string): Promise<Product | undefined> {
+    const [product] = await db.select().from(products).where(eq(products.id, id));
+    return product;
+  }
+
+  async createProduct(insertProduct: InsertProduct): Promise<Product> {
+    const [product] = await db.insert(products).values(insertProduct).returning();
+    return product;
+  }
+
+  async updateProduct(id: string, updates: Partial<Product>): Promise<Product | undefined> {
+    const [product] = await db.update(products).set(updates).where(eq(products.id, id)).returning();
+    return product;
+  }
+
+  // Pets
+  async getPets(filters?: { species?: string; location?: string; search?: string }): Promise<Pet[]> {
+    let query = db.select().from(pets);
+    
+    const conditions = [];
+    if (filters?.species) {
+      conditions.push(eq(pets.species, filters.species));
+    }
+    
+    if (filters?.location) {
+      conditions.push(ilike(pets.location, `%${filters.location.toLowerCase()}%`));
+    }
+    
+    if (filters?.search) {
+      const searchTerm = `%${filters.search.toLowerCase()}%`;
+      conditions.push(
+        or(
+          ilike(pets.name, searchTerm),
+          ilike(pets.breed, searchTerm),
+          ilike(pets.description, searchTerm)
+        )
+      );
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query;
+  }
+
+  async getPet(id: string): Promise<Pet | undefined> {
+    const [pet] = await db.select().from(pets).where(eq(pets.id, id));
+    return pet;
+  }
+
+  async createPet(insertPet: InsertPet): Promise<Pet> {
+    const [pet] = await db.insert(pets).values(insertPet).returning();
+    return pet;
+  }
+
+  // Service Providers
+  async getServiceProviders(filters?: { location?: string; serviceType?: string }): Promise<ServiceProvider[]> {
+    let query = db.select().from(serviceProviders);
+    
+    const conditions = [];
+    if (filters?.location) {
+      conditions.push(ilike(serviceProviders.location, `%${filters.location.toLowerCase()}%`));
+    }
+    
+    if (filters?.serviceType) {
+      conditions.push(ilike(serviceProviders.title, `%${filters.serviceType.toLowerCase()}%`));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query;
+  }
+
+  async getServiceProvider(id: string): Promise<ServiceProvider | undefined> {
+    const [provider] = await db.select().from(serviceProviders).where(eq(serviceProviders.id, id));
+    return provider;
+  }
+
+  async createServiceProvider(insertProvider: InsertServiceProvider): Promise<ServiceProvider> {
+    const [provider] = await db.insert(serviceProviders).values(insertProvider).returning();
+    return provider;
+  }
+
+  // Shelters
+  async getShelters(): Promise<Shelter[]> {
+    return await db.select().from(shelters);
+  }
+
+  async getShelter(id: string): Promise<Shelter | undefined> {
+    const [shelter] = await db.select().from(shelters).where(eq(shelters.id, id));
+    return shelter;
+  }
+
+  async createShelter(insertShelter: InsertShelter): Promise<Shelter> {
+    const [shelter] = await db.insert(shelters).values(insertShelter).returning();
+    return shelter;
+  }
+
+  async updateShelterFunds(id: string, amount: number): Promise<Shelter | undefined> {
+    const shelter = await this.getShelter(id);
+    if (!shelter) return undefined;
+    
+    const currentRaised = parseFloat(shelter.raisedAmount || "0");
+    const [updated] = await db
+      .update(shelters)
+      .set({ raisedAmount: (currentRaised + amount).toString() })
+      .where(eq(shelters.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Bookings
+  async createBooking(insertBooking: InsertBooking): Promise<Booking> {
+    const [booking] = await db.insert(bookings).values(insertBooking).returning();
+    return booking;
+  }
+
+  async getBookingsByUser(userId: string): Promise<Booking[]> {
+    return await db.select().from(bookings).where(eq(bookings.userId, userId));
+  }
+
+  async getBookingsByProvider(providerId: string): Promise<Booking[]> {
+    return await db.select().from(bookings).where(eq(bookings.serviceProviderId, providerId));
+  }
+
+  // Donations
+  async createDonation(insertDonation: InsertDonation): Promise<Donation> {
+    const [donation] = await db.insert(donations).values(insertDonation).returning();
+    return donation;
+  }
+
+  async getDonationsByShelter(shelterId: string): Promise<Donation[]> {
+    return await db.select().from(donations).where(eq(donations.shelterId, shelterId));
+  }
+
+  // Pet Inquiries
+  async createPetInquiry(insertInquiry: InsertPetInquiry): Promise<PetInquiry> {
+    const [inquiry] = await db.insert(petInquiries).values(insertInquiry).returning();
+    return inquiry;
+  }
+
+  async getInquiriesByPet(petId: string): Promise<PetInquiry[]> {
+    return await db.select().from(petInquiries).where(eq(petInquiries.petId, petId));
+  }
+}
+
 export class MemStorage implements IStorage {
   private users = new Map<string, User>();
   private products = new Map<string, Product>();
@@ -68,25 +268,33 @@ export class MemStorage implements IStorage {
     return this.users.get(id);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.username === username);
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.email === email);
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
-      id, 
-      role: insertUser.role || "user",
-      verified: insertUser.verified || false,
-      createdAt: new Date() 
-    };
-    this.users.set(id, user);
-    return user;
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    let user = Array.from(this.users.values()).find(u => u.id === userData.id);
+    
+    if (user) {
+      // Update existing user
+      const updated: User = {
+        ...user,
+        ...userData,
+        updatedAt: new Date()
+      };
+      this.users.set(userData.id!, updated);
+      return updated;
+    } else {
+      // Create new user
+      const newUser: User = {
+        ...userData,
+        id: userData.id || randomUUID(),
+        email: userData.email || null,
+        firstName: userData.firstName || null,
+        lastName: userData.lastName || null,
+        profileImageUrl: userData.profileImageUrl || null,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      this.users.set(newUser.id, newUser);
+      return newUser;
+    }
   }
 
   // Products
