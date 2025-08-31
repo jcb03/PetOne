@@ -65,7 +65,7 @@ export default function Products() {
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="" data-testid="option-all-categories">All Categories</SelectItem>
+                <SelectItem value="all" data-testid="option-all-categories">All Categories</SelectItem>
                 {PRODUCT_CATEGORIES.map((category) => (
                   <SelectItem 
                     key={category.value} 

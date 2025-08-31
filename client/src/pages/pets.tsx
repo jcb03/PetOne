@@ -107,7 +107,7 @@ export default function Pets() {
                 <SelectValue placeholder="All Species" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="" data-testid="option-all-species">All Species</SelectItem>
+                <SelectItem value="all" data-testid="option-all-species">All Species</SelectItem>
                 {PET_SPECIES.map((species) => (
                   <SelectItem 
                     key={species.value} 
@@ -124,7 +124,7 @@ export default function Pets() {
                 <SelectValue placeholder="All Locations" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="" data-testid="option-all-locations">All Locations</SelectItem>
+                <SelectItem value="all" data-testid="option-all-locations">All Locations</SelectItem>
                 {CITIES.map((city) => (
                   <SelectItem 
                     key={city} 
