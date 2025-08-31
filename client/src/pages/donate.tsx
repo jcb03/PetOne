@@ -6,17 +6,27 @@ import { DonationCard } from "@/components/donation-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Heart, Shield, Users, TrendingUp } from "lucide-react";
+import { CITIES } from "@/lib/constants";
 import type { Shelter } from "@shared/schema";
 
 export default function Donate() {
-  const { data: shelters, isLoading, error } = useQuery<Shelter[]>({
+  const [selectedLocation, setSelectedLocation] = useState<string>("");
+
+  const { data: allShelters, isLoading, error } = useQuery<Shelter[]>({
     queryKey: ["/api/shelters"],
     queryFn: async () => {
       const response = await fetch("/api/shelters");
       if (!response.ok) throw new Error("Failed to fetch shelters");
       return response.json();
     },
+  });
+
+  // Filter shelters by location
+  const shelters = allShelters?.filter(shelter => {
+    if (!selectedLocation || selectedLocation === "all") return true;
+    return shelter.location.toLowerCase().includes(selectedLocation.toLowerCase());
   });
 
   // Calculate total impact stats
@@ -147,6 +157,26 @@ export default function Donate() {
           <p className="text-muted-foreground text-lg mb-6">
             Support government-verified shelters making a real difference
           </p>
+          
+          <div className="flex justify-center mb-6">
+            <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+              <SelectTrigger className="w-full sm:w-[300px]" data-testid="select-location">
+                <SelectValue placeholder="Filter by Location" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" data-testid="option-all-locations">All Locations</SelectItem>
+                {CITIES.map((city) => (
+                  <SelectItem 
+                    key={city.value} 
+                    value={city.value}
+                    data-testid={`option-location-${city.value}`}
+                  >
+                    {city.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         {error && (
@@ -171,10 +201,16 @@ export default function Donate() {
               <Heart className="h-12 w-12 text-muted-foreground" />
             </div>
             <p className="text-muted-foreground text-lg mb-2" data-testid="text-no-shelters">
-              No shelters available
+              {selectedLocation && selectedLocation !== "all" 
+                ? `No shelters found in ${CITIES.find(c => c.value === selectedLocation)?.label || selectedLocation}`
+                : "No shelters available"
+              }
             </p>
             <p className="text-sm text-muted-foreground">
-              Please check back later for verified shelter listings.
+              {selectedLocation && selectedLocation !== "all" 
+                ? "Try selecting a different location or check back later."
+                : "Please check back later for verified shelter listings."
+              }
             </p>
           </div>
         )}
