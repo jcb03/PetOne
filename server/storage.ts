@@ -565,12 +565,12 @@ export class MemStorage implements IStorage {
         certifications: ["Health Certificate"], healthGuarantee: true, createdAt: new Date()
       },
       {
-        id: "3", name: "Blue Macaw", breed: "Blue Macaw", species: "bird",
-        age: "1 year", gender: "Male", price: "85000",
-        description: "Intelligent and colorful parrot, hand-trained",
-        imageUrl: "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
-        location: "Bangalore, Karnataka", sellerId: "seller3", sellerType: "specialist",
-        certifications: ["CITES Permit"], healthGuarantee: true, createdAt: new Date()
+        id: "3", name: "Chihuahua", breed: "Chihuahua", species: "dog",
+        age: "8 months", gender: "Female", price: "15000",
+        description: "Small but spirited companion dog, well socialized and playful",
+        imageUrl: "https://images.unsplash.com/photo-1541364983171-a8ba01e95cfc?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+        location: "Bangalore, Karnataka", sellerId: "seller3", sellerType: "certified_breeder",
+        certifications: ["Health Certificate", "Vaccination Record"], healthGuarantee: true, createdAt: new Date()
       }
     ];
 
