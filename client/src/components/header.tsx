@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { useCart } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/useAuth";
+import { CartModal } from "@/components/cart-modal";
 import { ShoppingCart, User, Menu, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -96,17 +97,19 @@ export function Header() {
               />
             </div>
             
-            <Button variant="ghost" size="icon" className="relative" data-testid="button-cart">
-              <ShoppingCart className="h-5 w-5" />
-              {totalItems > 0 && (
-                <span 
-                  className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center"
-                  data-testid="text-cart-count"
-                >
-                  {totalItems}
-                </span>
-              )}
-            </Button>
+            <CartModal>
+              <Button variant="ghost" size="icon" className="relative" data-testid="button-cart">
+                <ShoppingCart className="h-5 w-5" />
+                {totalItems > 0 && (
+                  <span 
+                    className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full h-5 w-5 flex items-center justify-center"
+                    data-testid="text-cart-count"
+                  >
+                    {totalItems}
+                  </span>
+                )}
+              </Button>
+            </CartModal>
             
             {isAuthenticated ? (
               <DropdownMenu>

@@ -568,7 +568,7 @@ export class MemStorage implements IStorage {
         id: "3", name: "Blue Macaw", breed: "Blue Macaw", species: "bird",
         age: "1 year", gender: "Male", price: "85000",
         description: "Intelligent and colorful parrot, hand-trained",
-        imageUrl: "https://images.unsplash.com/photo-1553845159-b6d7eedfd6b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
+        imageUrl: "https://images.unsplash.com/photo-1589652717521-10c0d092dea9?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300",
         location: "Bangalore, Karnataka", sellerId: "seller3", sellerType: "specialist",
         certifications: ["CITES Permit"], healthGuarantee: true, createdAt: new Date()
       }
